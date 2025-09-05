@@ -11,16 +11,32 @@ load_dotenv()
 
 app = Flask(__name__)
 
-# Add Jinja2 filter for relative time
+# Add Jinja2 filter for relative time with seconds
 @app.template_filter('relative_time')
 def relative_time_filter(timestamp):
-    """Convert ISO timestamp to relative time (e.g., '2 hours ago')"""
+    """Convert ISO timestamp to relative time with seconds precision"""
     try:
         dt = datetime.fromisoformat(timestamp.replace('Z', '+00:00'))
         now = datetime.now(timezone.utc)
         if dt.tzinfo is None:
             dt = dt.replace(tzinfo=timezone.utc)
-        return humanize.naturaltime(now - dt)
+        
+        # Get precise time difference
+        diff = now - dt
+        days = diff.days
+        hours, remainder = divmod(diff.seconds, 3600)
+        minutes, seconds = divmod(remainder, 60)
+        
+        # Return precise relative time
+        if days > 0:
+            return f"{days} day{'s' if days != 1 else ''}, {hours}h {minutes}m {seconds}s ago"
+        elif hours > 0:
+            return f"{hours}h {minutes}m {seconds}s ago"
+        elif minutes > 0:
+            return f"{minutes}m {seconds}s ago"
+        else:
+            return f"{seconds}s ago"
+            
     except (ValueError, TypeError):
         return timestamp
 
@@ -166,7 +182,7 @@ def search():
         # Get channel statistics
         statistics = channel_data['statistics']
         
-        return render_template('results.html', 
+        return render_template('results_osint.html', 
                              channel_title=channel_title,
                              channel_id=channel_id,
                              videos=videos,

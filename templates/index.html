@@ -3,47 +3,158 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>YouTube Stalker - Analyze YouTube Users</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <title>YouTube OSINT Tool</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            background: #0d1117;
+            color: #c9d1d9;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container { 
+            max-width: 600px;
+            margin: 50px auto;
+            text-align: center;
+        }
+        
+        .header { 
+            margin-bottom: 40px;
+        }
+        .header h1 { 
+            color: #58a6ff;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        .header p {
+            color: #8b949e;
+            font-size: 14px;
+        }
+        
+        .search-form {
+            background: #161b22;
+            padding: 30px;
+            border-radius: 8px;
+            border: 1px solid #30363d;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .form-group label {
+            display: block;
+            color: #c9d1d9;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 4px;
+            color: #c9d1d9;
+            font-family: inherit;
+            font-size: 14px;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #58a6ff;
+        }
+        
+        .btn-primary {
+            background: #238636;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s ease;
+        }
+        .btn-primary:hover {
+            background: #2ea043;
+        }
+        
+        .error-message {
+            background: #da3633;
+            color: white;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        
+        .info-section {
+            background: #161b22;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #30363d;
+            text-align: left;
+        }
+        .info-section h2 {
+            color: #58a6ff;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+        .info-section ul {
+            list-style: none;
+        }
+        .info-section li {
+            color: #8b949e;
+            padding: 5px 0;
+            font-size: 13px;
+        }
+        
+        .footer {
+            margin-top: 40px;
+            color: #8b949e;
+            font-size: 12px;
+        }
+    </style>
 </head>
 <body>
     <div class="container">
-        <header>
-            <h1>YouTube Stalker</h1>
-            <p>Analyze YouTube user activity, videos, and playlist additions</p>
-        </header>
+        <div class="header">
+            <h1>YouTube OSINT Tool</h1>
+            <p>Analyze YouTube user public activity and playlists</p>
+        </div>
 
-        <main>
-            <div class="search-section">
-                <form action="/search" method="POST" class="search-form">
-                    <div class="form-group">
-                        <label for="username">Enter YouTube Username:</label>
-                        <input type="text" id="username" name="username" placeholder="e.g., pewdiepie, mrbeast" required>
-                    </div>
-                    <button type="submit" class="btn-primary">Stalk User</button>
-                </form>
+        <form action="/search" method="POST" class="search-form">
+            <div class="form-group">
+                <label for="username">YouTube Username:</label>
+                <input type="text" id="username" name="username" placeholder="Enter username..." required>
             </div>
+            <button type="submit" class="btn-primary">Analyze User</button>
+        </form>
 
-            {% if error %}
-            <div class="error-message">
-                <p>{{ error }}</p>
-            </div>
-            {% endif %}
+        {% if error %}
+        <div class="error-message">
+            {{ error }}
+        </div>
+        {% endif %}
 
-            <div class="info-section">
-                <h2>What You'll Get:</h2>
-                <ul>
-                    <li>📊 Channel statistics (subscribers, views, videos)</li>
-                    <li>🎬 Recent uploads and videos</li>
-                    <li>📅 Upload activity and patterns</li>
-                    <li>🔍 Video descriptions and metadata</li>
-                </ul>
-            </div>
-        </main>
+        <div class="info-section">
+            <h2>Analysis Includes:</h2>
+            <ul>
+                <li>Public activity timeline</li>
+                <li>Playlist additions and updates</li>
+                <li>Channel statistics</li>
+                <li>Recent uploads and shorts</li>
+                <li>Precise timestamp tracking</li>
+            </ul>
+        </div>
 
-        <footer>
+        <div class="footer">
             <p>Powered by YouTube Data API v3</p>
-        </footer>
+        </div>
     </div>
 </body>
 </html>

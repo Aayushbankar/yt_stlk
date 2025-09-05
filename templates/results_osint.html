@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ channel_title }} - OSINT Analysis</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            background: #0d1117;
+            color: #c9d1d9;
+            line-height: 1.6;
+            padding: 20px;
+            font-size: 14px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        .header { 
+            border-bottom: 1px solid #30363d;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .header h1 { 
+            color: #58a6ff;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        .channel-info { 
+            color: #8b949e;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+        .stats { 
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .stat { 
+            background: #161b22;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #30363d;
+            text-align: center;
+        }
+        .stat h3 { 
+            color: #8b949e;
+            font-size: 11px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+        .stat-number { 
+            color: #58a6ff;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        .section { 
+            margin-bottom: 30px;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            background: #161b22;
+        }
+        .section-header { 
+            background: #21262d;
+            padding: 12px 15px;
+            border-bottom: 1px solid #30363d;
+            font-weight: bold;
+            color: #c9d1d9;
+            font-size: 14px;
+        }
+        .section-content { padding: 15px; }
+        
+        .activity-item, .playlist-item {
+            border-bottom: 1px solid #30363d;
+            padding: 12px 0;
+        }
+        .activity-item:last-child, .playlist-item:last-child {
+            border-bottom: none;
+        }
+        
+        .activity-type {
+            color: #58a6ff;
+            font-weight: bold;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+        .activity-title {
+            color: #c9d1d9;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+        .activity-title a {
+            color: #58a6ff;
+            text-decoration: none;
+        }
+        .activity-title a:hover {
+            text-decoration: underline;
+        }
+        .activity-time {
+            color: #8b949e;
+            font-size: 11px;
+        }
+        
+        .playlist-header {
+            margin-bottom: 8px;
+        }
+        .playlist-title {
+            color: #c9d1d9;
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 3px;
+        }
+        .playlist-title a {
+            color: #58a6ff;
+            text-decoration: none;
+        }
+        .playlist-meta {
+            color: #8b949e;
+            font-size: 11px;
+            margin-bottom: 8px;
+        }
+        .last-item {
+            background: #0d1117;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #30363d;
+            margin-bottom: 8px;
+        }
+        .last-item-title {
+            color: #c9d1d9;
+            font-size: 12px;
+            margin-bottom: 3px;
+        }
+        .last-item-title a {
+            color: #58a6ff;
+            text-decoration: none;
+        }
+        .last-item-time {
+            color: #8b949e;
+            font-size: 11px;
+        }
+        
+        .back-link {
+            color: #58a6ff;
+            text-decoration: none;
+            font-size: 12px;
+            margin-top: 20px;
+            display: inline-block;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #30363d;
+            color: #8b949e;
+            font-size: 11px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>OSINT ANALYSIS: {{ channel_title }}</h1>
+            <div class="channel-info">
+                Channel ID: {{ channel_id }} | Analyzed: {{ username }}
+            </div>
+            <div class="stats">
+                <div class="stat">
+                    <h3>Subscribers</h3>
+                    <div class="stat-number">{{ statistics.subscriberCount|default('N/A') }}</div>
+                </div>
+                <div class="stat">
+                    <h3>Total Views</h3>
+                    <div class="stat-number">{{ statistics.viewCount|default('N/A') }}</div>
+                </div>
+                <div class="stat">
+                    <h3>Videos</h3>
+                    <div class="stat-number">{{ statistics.videoCount|default('N/A') }}</div>
+                </div>
+            </div>
+        </div>
+
+        {% if activities %}
+        <div class="section">
+            <div class="section-header">
+                RECENT PUBLIC ACTIVITY ({{ activities|length }})
+            </div>
+            <div class="section-content">
+                {% for activity in activities %}
+                <div class="activity-item">
+                    <div class="activity-type">
+                        {% if activity.type == 'upload' %}UPLOAD{% endif %}
+                        {% if activity.type == 'playlistItem' %}PLAYLIST ADD{% endif %}
+                        {% if activity.type not in ['upload', 'playlistItem'] %}{{ activity.type|upper }}{% endif %}
+                    </div>
+                    <div class="activity-title">
+                        {% if activity.url %}
+                        <a href="{{ activity.url }}" target="_blank" rel="noopener noreferrer">
+                            {{ activity.title }}
+                        </a>
+                        {% else %}
+                        {{ activity.title }}
+                        {% endif %}
+                    </div>
+                    <div class="activity-time">
+                        {{ activity.published_at|relative_time }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if playlists %}
+        <div class="section">
+            <div class="section-header">
+                PUBLIC PLAYLISTS ({{ playlists|length }})
+            </div>
+            <div class="section-content">
+                {% for playlist in playlists %}
+                <div class="playlist-item">
+                    <div class="playlist-header">
+                        <div class="playlist-title">
+                            <a href="{{ playlist.url }}" target="_blank" rel="noopener noreferrer">
+                                {{ playlist.title }}
+                            </a>
+                        </div>
+                        <div class="playlist-meta">
+                            {{ playlist.item_count }} items • Created: {{ playlist.published_at[:10] }}
+                        </div>
+                    </div>
+                    
+                    {% if playlist.last_item %}
+                    <div class="last-item">
+                        <div class="last-item-title">
+                            <a href="{{ playlist.last_item.url }}" target="_blank" rel="noopener noreferrer">
+                                {{ playlist.last_item.title }}
+                            </a>
+                        </div>
+                        <div class="last-item-time">
+                            Last added: {{ playlist.last_item.published_at|relative_time }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <a href="/" class="back-link">← New Search</a>
+
+        <div class="footer">
+            <p>YouTube OSINT Tool | Powered by YouTube Data API v3</p>
+        </div>
+    </div>
+</body>
+</html>
