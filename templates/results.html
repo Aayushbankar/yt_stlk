@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ channel_title }} - YouTube Analysis</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>YouTube Stalker Results</h1>
+            <a href="/" class="btn-back">← Back to Search</a>
+        </header>
+
+        <main>
+            <div class="channel-header">
+                <h2>{{ channel_title }}</h2>
+                <p class="channel-id">Channel ID: {{ channel_id }}</p>
+                
+                <div class="channel-stats">
+                    <div class="stat-card">
+                        <h3>Subscribers</h3>
+                        <p class="stat-number">{{ statistics.subscriberCount|default('N/A') }}</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Views</h3>
+                        <p class="stat-number">{{ statistics.viewCount|default('N/A') }}</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Videos</h3>
+                        <p class="stat-number">{{ statistics.videoCount|default('N/A') }}</p>
+                    </div>
+                </div>
+            </div>
+
+            {% if activities %}
+            <div class="activities-section">
+                <h3>📊 Recent Public Activity ({{ activities|length }} activities)</h3>
+                
+                <div class="activities-list">
+                    {% for activity in activities %}
+                    <div class="activity-item">
+                        <div class="activity-type">
+                            <span class="activity-badge">
+                                {% if activity.type == 'upload' %}
+                                📹 UPLOAD
+                                {% elif activity.type == 'playlistItem' %}
+                                📋 PLAYLIST ADD
+                                {% else %}
+                                🔍 {{ activity.type|upper }}
+                                {% endif %}
+                            </span>
+                        </div>
+                        
+                        <div class="activity-content">
+                            <h5 class="activity-title">
+                                {% if activity.url %}
+                                <a href="{{ activity.url }}" target="_blank" rel="noopener noreferrer">
+                                    {{ activity.title }}
+                                </a>
+                                {% else %}
+                                {{ activity.title }}
+                                {% endif %}
+                            </h5>
+                            
+                            <p class="activity-date">
+                                <strong>🕒 {{ activity.published_at|relative_time }}</strong>
+                            </p>
+                            
+                            {% if activity.description %}
+                            <p class="activity-description">
+                                {{ activity.description[:200] }}{% if activity.description|length > 200 %}...{% endif %}
+                            </p>
+                            {% endif %}
+                            
+                            {% if activity.type == 'playlistItem' and activity.playlist_id %}
+                            <p class="activity-meta">
+                                <small>🎵 Added to playlist</small>
+                            </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if playlists %}
+            <div class="playlists-section">
+                <h3>🎵 Public Playlists ({{ playlists|length }} playlists)</h3>
+                
+                <div class="playlists-grid">
+                    {% for playlist in playlists %}
+                    <div class="playlist-card">
+                        <div class="playlist-header">
+                            <h4 class="playlist-title">
+                                <a href="{{ playlist.url }}" target="_blank" rel="noopener noreferrer">
+                                    {{ playlist.title }}
+                                </a>
+                            </h4>
+                            <p class="playlist-meta">
+                                <strong>{{ playlist.item_count }} items</strong> • Created: {{ playlist.published_at[:10] }}
+                            </p>
+                        </div>
+                        
+                        {% if playlist.last_item %}
+                        <div class="last-item">
+                            <h5>📌 Last Added Item:</h5>
+                            <p class="last-item-title">
+                                <a href="{{ playlist.last_item.url }}" target="_blank" rel="noopener noreferrer">
+                                    {{ playlist.last_item.title }}
+                                </a>
+                            </p>
+                            <p class="last-item-date">
+                                <strong>Added: {{ playlist.last_item.published_at|relative_time }}</strong>
+                            </p>
+                        </div>
+                        {% else %}
+                        <div class="no-items">
+                            <p>No items in this playlist yet.</p>
+                        </div>
+                        {% endif %}
+                        
+                        {% if playlist.description %}
+                        <p class="playlist-description">
+                            {{ playlist.description[:200] }}{% if playlist.description|length > 200 %}...{% endif %}
+                        </p>
+                        {% endif %}
+                        
+                        <div class="playlist-actions">
+                            <a href="{{ playlist.url }}" target="_blank" rel="noopener noreferrer" class="btn-view-playlist">
+                                🔍 View Full Playlist
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="videos-section">
+                <h3>🎬 Recent Uploads ({{ videos|length }} videos)</h3>
+                
+                {% if videos %}
+                <div class="videos-grid">
+                    {% for video in videos %}
+                    <div class="video-card">
+                        <div class="video-thumbnail">
+                            <img src="{{ video.thumbnail }}" alt="{{ video.title }}">
+                        </div>
+                        <div class="video-info">
+                            <h4 class="video-title">
+                                <a href="{{ video.url }}" target="_blank" rel="noopener noreferrer">
+                                    {{ video.title }}
+                                </a>
+                            </h4>
+                            <p class="video-published">
+                                <strong>Published: {{ video.published_at[:16]|replace('T', ' ') }}</strong>
+                            </p>
+                            <p class="video-description">
+                                {{ video.description[:150] }}{% if video.description|length > 150 %}...{% endif %}
+                            </p>
+                            <div class="video-actions">
+                                <a href="{{ video.url }}" target="_blank" rel="noopener noreferrer" class="btn-watch">
+                                    ▶️ Watch Video
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="no-videos">
+                    <p>No videos found for this channel.</p>
+                </div>
+                {% endif %}
+            </div>
+        </main>
+
+        <footer>
+            <p>Analyzed username: {{ username }}</p>
+            <p>Powered by YouTube Data API v3</p>
+        </footer>
+    </div>
+</body>
+</html>

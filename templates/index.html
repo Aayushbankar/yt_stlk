@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Stalker - Analyze YouTube Users</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>YouTube Stalker</h1>
+            <p>Analyze YouTube user activity, videos, and playlist additions</p>
+        </header>
+
+        <main>
+            <div class="search-section">
+                <form action="/search" method="POST" class="search-form">
+                    <div class="form-group">
+                        <label for="username">Enter YouTube Username:</label>
+                        <input type="text" id="username" name="username" placeholder="e.g., pewdiepie, mrbeast" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Stalk User</button>
+                </form>
+            </div>
+
+            {% if error %}
+            <div class="error-message">
+                <p>{{ error }}</p>
+            </div>
+            {% endif %}
+
+            <div class="info-section">
+                <h2>What You'll Get:</h2>
+                <ul>
+                    <li>📊 Channel statistics (subscribers, views, videos)</li>
+                    <li>🎬 Recent uploads and videos</li>
+                    <li>📅 Upload activity and patterns</li>
+                    <li>🔍 Video descriptions and metadata</li>
+                </ul>
+            </div>
+        </main>
+
+        <footer>
+            <p>Powered by YouTube Data API v3</p>
+        </footer>
+    </div>
+</body>
+</html>
